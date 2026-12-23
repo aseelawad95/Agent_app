@@ -13,13 +13,25 @@ import 'package:agent_app/features/favorite/domain/usecase/favorite_usecase.dart
 import 'package:agent_app/features/favorite/domain/usecase/toggle_favorite_usecase.dart';
 import 'package:agent_app/features/favorite/presentation/bloc/getFavoriteUser/get_favorite_user_cubit.dart';
 import 'package:agent_app/features/favorite/presentation/bloc/toggleFavorite/toggle_favorite_cubit.dart';
+import 'package:agent_app/features/location/data/repository/location_repo_impl.dart';
+import 'package:agent_app/features/location/data/source/location_apiservice.dart';
+import 'package:agent_app/features/location/domain/repository/location_repo.dart';
+import 'package:agent_app/features/location/domain/usecase/location_usecase.dart';
+import 'package:agent_app/features/location/presentation/bloc/getlocation/getlocation_cubit.dart';
 import 'package:agent_app/features/property/data/repository/property_repo_imp.dart';
 import 'package:agent_app/features/property/data/source/property_api_service.dart';
 import 'package:agent_app/features/property/domain/repository/property_repo.dart';
+import 'package:agent_app/features/property/domain/usecase/create_property_usecase.dart';
 import 'package:agent_app/features/property/domain/usecase/property_details_usecase.dart';
 import 'package:agent_app/features/property/domain/usecase/property_usecase.dart';
+import 'package:agent_app/features/property/presentation/bloc/createproperty/createproperty_cubit.dart';
 import 'package:agent_app/features/property/presentation/bloc/getproperty/getproperty_cubit.dart';
 import 'package:agent_app/features/property/presentation/bloc/propertyDetails/property_details_cubit.dart';
+import 'package:agent_app/features/propertyType/data/repository/property_type_repo_imp.dart';
+import 'package:agent_app/features/propertyType/data/source/property_type_apiservice.dart';
+import 'package:agent_app/features/propertyType/domain/repository/property_type_repo.dart';
+import 'package:agent_app/features/propertyType/domain/usecase/property_type_usecase.dart';
+import 'package:agent_app/features/propertyType/presentation/bloc/property_type_cubit.dart';
 import 'package:get_it/get_it.dart';
 
 final sl = GetIt.instance;
@@ -32,6 +44,9 @@ void setupServiceLocator() {
   sl.registerSingleton<AuthApiService>(AuthApiServiceImpl());
   sl.registerSingleton<PropertyApiService>(PropertyApiServiceImp());
   sl.registerSingleton<FavoriteApiService>(FavoriteApiServiceImp());
+  sl.registerSingleton<PropertyTypeApiService>(PropertyTypeApiServiceImp());
+   sl.registerSingleton<LocationApiService>(LocationApiServiceImp());
+
 
 
 
@@ -40,6 +55,11 @@ void setupServiceLocator() {
   sl.registerSingleton<AuthRepository>(AuthRepositoryImpl(),);
   sl.registerSingleton<PropertyRepository>(PropertyRepositoryImpl(sl<PropertyApiService>()),);
   sl.registerSingleton<FavoriteRepository>(FavoriteRepositoryImpl(sl<FavoriteApiService>()),);
+  sl.registerSingleton<PropertyTypeRepository>(PropertyTypeRepositoryImpl(sl<PropertyTypeApiService>()),);
+  sl.registerSingleton<LocationRepository>(LocationRepositoryImpl(sl<LocationApiService>()),);
+
+    
+
 
 
   // Usecases
@@ -50,14 +70,23 @@ void setupServiceLocator() {
   sl.registerLazySingleton<PropertyDetailsUseCase>(() => PropertyDetailsUseCase());
   sl.registerLazySingleton<PropertyUseCase>(() => PropertyUseCase());
   sl.registerLazySingleton<ToggleFavoriteUseCase>(() => ToggleFavoriteUseCase());
+  sl.registerLazySingleton<PropertyTypeUseCase>(() => PropertyTypeUseCase());
+  sl.registerLazySingleton<CreatePropertyUseCase>(() => CreatePropertyUseCase());
+  sl.registerLazySingleton<LocationUseCase>(() => LocationUseCase());
+
 
 
 
   //cubits
     sl.registerLazySingleton<ToggleFavoriteCubit>(() => ToggleFavoriteCubit(sl()));
-     sl.registerFactory<GetPropertyCubit>(() => GetPropertyCubit(sl<PropertyUseCase>()),);
+   sl.registerFactory<GetPropertyCubit>(() => GetPropertyCubit(sl<PropertyUseCase>()),);
   sl.registerFactory<GetFavoriteUserCubit>(() => GetFavoriteUserCubit(sl<GetFavoritesByUserIdUseCase>()),);
    sl.registerFactory<PropertyDetailsCubit>(() => PropertyDetailsCubit(sl<PropertyDetailsUseCase>()),);
+  sl.registerFactory<PropertyTypeCubit>(() => PropertyTypeCubit(sl<PropertyTypeUseCase>()),);
+  sl.registerFactory<CreatepropertyCubit>(() => CreatepropertyCubit(sl<CreatePropertyUseCase>()),);
+  sl.registerFactory<GetlocationCubit>(() => GetlocationCubit(sl<LocationUseCase>()),);
+
+
   
 
 }

@@ -5,6 +5,7 @@
 
 import 'package:agent_app/core/errors/server_failure.dart';
 import 'package:agent_app/features/property/data/source/property_api_service.dart';
+import 'package:agent_app/features/property/domain/entities/create_property.dart';
 import 'package:agent_app/features/property/domain/entities/property.dart';
 import 'package:agent_app/features/property/domain/entities/property_details.dart';
 import 'package:agent_app/features/property/domain/entities/property_filter.dart';
@@ -26,18 +27,18 @@ class  PropertyRepositoryImpl extends  PropertyRepository {
     );
   }
 
-  // @override
-  // Future<Either<Failure, Property>> createProperty(CreatePropertyParams property) async {
-  //   final result = await propertyApiService.createProperty(property);
+  @override
+  Future<Either<Failure, Property>> createProperty(CreatePropertyParams property) async {
+    final result = await propertyApiService.createProperty(property);
   
-  //  return result.fold(
-  //   (failure) => Left(failure),
-  //   (propertyModel) {
-  //     final entity = propertyModel.toEntity();
-  //     return Right(entity);
-  //   },
-  // );
-  // }
+   return result.fold(
+    (failure) => Left(failure),
+    (propertyModel) {
+      final entity = propertyModel.toEntity();
+      return Right(entity);
+    },
+  );
+  }
 
  @override
 Future<Either<Failure, PropertyDetails>> getPropertyDetails(int id) async {
