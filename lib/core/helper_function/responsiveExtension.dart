@@ -15,9 +15,15 @@ extension ResponsiveExtension on BuildContext {
   double r(double value) => w(value);
   double sp(double value) => w(value);
 
+  // Spacing
   double get xs => w(4);
   double get sm => w(8);
   double get md => w(16);
   double get lg => w(24);
   double get xl => w(32);
+
+  // Radius
+  double get cardRadius => r(20);
+  double get fieldRadius => r(14);
+  double get buttonRadius => r(30);
 }

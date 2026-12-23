@@ -18,6 +18,13 @@ import 'package:agent_app/features/location/data/source/location_apiservice.dart
 import 'package:agent_app/features/location/domain/repository/location_repo.dart';
 import 'package:agent_app/features/location/domain/usecase/location_usecase.dart';
 import 'package:agent_app/features/location/presentation/bloc/getlocation/getlocation_cubit.dart';
+import 'package:agent_app/features/profile/data/repository/profile_repo_impl.dart';
+import 'package:agent_app/features/profile/data/source/profile_api_service.dart';
+import 'package:agent_app/features/profile/domain/repository/profile_repo.dart';
+import 'package:agent_app/features/profile/domain/usecase/edit_user_usecase.dart';
+import 'package:agent_app/features/profile/domain/usecase/profile_usecase.dart';
+import 'package:agent_app/features/profile/presentation/bloc/editUser/edit_user_cubit.dart';
+import 'package:agent_app/features/profile/presentation/bloc/get_userby_id/get_userby_id_cubit.dart';
 import 'package:agent_app/features/property/data/repository/property_repo_imp.dart';
 import 'package:agent_app/features/property/data/source/property_api_service.dart';
 import 'package:agent_app/features/property/domain/repository/property_repo.dart';
@@ -46,6 +53,8 @@ void setupServiceLocator() {
   sl.registerSingleton<FavoriteApiService>(FavoriteApiServiceImp());
   sl.registerSingleton<PropertyTypeApiService>(PropertyTypeApiServiceImp());
    sl.registerSingleton<LocationApiService>(LocationApiServiceImp());
+    sl.registerSingleton<ProfileApiService>(ProfileApiServiceImp());
+
 
 
 
@@ -57,6 +66,7 @@ void setupServiceLocator() {
   sl.registerSingleton<FavoriteRepository>(FavoriteRepositoryImpl(sl<FavoriteApiService>()),);
   sl.registerSingleton<PropertyTypeRepository>(PropertyTypeRepositoryImpl(sl<PropertyTypeApiService>()),);
   sl.registerSingleton<LocationRepository>(LocationRepositoryImpl(sl<LocationApiService>()),);
+  sl.registerSingleton<ProfileRepository>(UserRepositoryImpl(sl<ProfileApiService>()));
 
     
 
@@ -73,6 +83,8 @@ void setupServiceLocator() {
   sl.registerLazySingleton<PropertyTypeUseCase>(() => PropertyTypeUseCase());
   sl.registerLazySingleton<CreatePropertyUseCase>(() => CreatePropertyUseCase());
   sl.registerLazySingleton<LocationUseCase>(() => LocationUseCase());
+   sl.registerLazySingleton<EditUserUseCase>(() => EditUserUseCase());
+   sl.registerLazySingleton<GetUserByIdUseCase>(() => GetUserByIdUseCase());
 
 
 
@@ -85,6 +97,8 @@ void setupServiceLocator() {
   sl.registerFactory<PropertyTypeCubit>(() => PropertyTypeCubit(sl<PropertyTypeUseCase>()),);
   sl.registerFactory<CreatepropertyCubit>(() => CreatepropertyCubit(sl<CreatePropertyUseCase>()),);
   sl.registerFactory<GetlocationCubit>(() => GetlocationCubit(sl<LocationUseCase>()),);
+  sl.registerFactory<EditUserCubit>(() => EditUserCubit(sl<EditUserUseCase>()),);
+   sl.registerFactory<GetUserbyIdCubit>(() => GetUserbyIdCubit(sl<GetUserByIdUseCase>()),);
 
 
   
