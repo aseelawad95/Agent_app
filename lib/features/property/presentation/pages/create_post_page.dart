@@ -21,7 +21,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-
 class CreatePostPage extends StatefulWidget {
   const CreatePostPage({super.key});
 
@@ -30,95 +29,25 @@ class CreatePostPage extends StatefulWidget {
 }
 
 class _CreatePostPageState extends State<CreatePostPage> {
-  List<File> selectedImages = [];
-  final TextEditingController _titleController = TextEditingController();
-  final TextEditingController _bedroomsController = TextEditingController();
-  final TextEditingController _bathroomsController = TextEditingController();
-  final TextEditingController _areaController = TextEditingController();
-  final TextEditingController _priceController = TextEditingController();
-  final TextEditingController _ownerNumberController = TextEditingController();
-  final TextEditingController _descriptionController = TextEditingController();
+  final _titleController = TextEditingController();
+  final _bedroomsController = TextEditingController();
+  final _bathroomsController = TextEditingController();
+  final _areaController = TextEditingController();
+  final _priceController = TextEditingController();
+  final _ownerNumberController = TextEditingController();
+  final _descriptionController = TextEditingController();
 
+  List<File> _selectedImages = [];
   PropertyType? _selectedPropertyType;
   Location? _selectedLocation;
-   String? userId;
-  bool isLoading = true;
-  Key _propertyTypeKey = UniqueKey();
-  Key _locationKey = UniqueKey();
+  String? _listingType;
+  String? _userId;
+  int _formVersion = 0;
 
   @override
   void initState() {
     super.initState();
     _loadUserId();
-  }
-
- 
-
-  void _resetForm() {
-    _titleController.clear();
-    _bedroomsController.clear();
-    _bathroomsController.clear();
-    _areaController.clear();
-    _priceController.clear();
-    _ownerNumberController.clear();
-    _descriptionController.clear();
-
-    setState(() {
-      selectedImages = [];
-      _selectedPropertyType = null;
-      _selectedLocation = null;
-      _propertyTypeKey = UniqueKey();
-      _locationKey = UniqueKey();
-      selectedImages = [];
-    });
-  }
-
-
- Future<void> _loadUserId() async {
-    final id = await TokenHelper.getUserId();
-
-    setState(() {
-      userId = id;
-      
-      isLoading = false;
-    });
-    print('useris : ${userId}');
-  }
-  void _onCreatePressed(BuildContext context) {
-    if (_selectedPropertyType == null || _selectedLocation == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('الرجاء اختيار نوع العقار والموقع')),
-      );
-      return;
-    }
-
-    context.read<ButtonCubit>().excute(
-      usecase: sl<CreatePropertyUseCase>(),
-      params: CreatePropertyParams(
-        ownerId:userId!,
-        translations: [
-        TranslationParam(
-          language: "ar",
-          title:  _titleController.text,
-          description:_descriptionController.text,
-        ),
-        TranslationParam(
-          language: "en",
-          title: _titleController.text,
-          description: _descriptionController.text,
-        ),
-      ],
-        bathrooms: int.tryParse(_bathroomsController.text) ?? 0,
-        bedrooms: int.tryParse(_bedroomsController.text) ?? 0,
-        listingType: "Sale",
-        images: selectedImages.map((image) => image.path).toList(),
-        area: int.tryParse(_areaController.text) ?? 0,
-        price: double.tryParse(_priceController.text) ?? 0,
-        ownerPhone: int.tryParse(_ownerNumberController.text) ?? 0,
-        propertyTypeId: _selectedPropertyType!.id,
-        locationId: _selectedLocation!.id,
-      ),
-    );
   }
 
   @override
@@ -133,8 +62,98 @@ class _CreatePostPageState extends State<CreatePostPage> {
     super.dispose();
   }
 
+  Future<void> _loadUserId() async {
+    final id = await TokenHelper.getUserId();
+    if (!mounted) return;
+    setState(() => _userId = id);
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _resetForm() {
+    _titleController.clear();
+    _bedroomsController.clear();
+    _bathroomsController.clear();
+    _areaController.clear();
+    _priceController.clear();
+    _ownerNumberController.clear();
+    _descriptionController.clear();
+
+    setState(() {
+      _selectedImages = [];
+      _selectedPropertyType = null;
+      _selectedLocation = null;
+      _listingType = null;
+      _formVersion++;
+    });
+  }
+
+  void _onCreatePressed() {
+    final userId = _userId;
+    if (userId == null) {
+      _showMessage('الرجاء تسجيل الدخول');
+      return;
+    }
+
+    final propertyType = _selectedPropertyType;
+    final location = _selectedLocation;
+    final listingType = _listingType;
+    if (propertyType == null || location == null || listingType == null) {
+      _showMessage('الرجاء اختيار نوع الإعلان ونوع العقار والموقع');
+      return;
+    }
+
+    final title = _titleController.text.trim();
+    final description = _descriptionController.text.trim();
+    final bedrooms = int.tryParse(_bedroomsController.text.trim());
+    final bathrooms = int.tryParse(_bathroomsController.text.trim());
+    final area = int.tryParse(_areaController.text.trim());
+    final price = double.tryParse(_priceController.text.trim());
+    final phone = int.tryParse(_ownerNumberController.text.trim());
+
+    if (title.isEmpty ||
+        description.isEmpty ||
+        bedrooms == null ||
+        bathrooms == null ||
+        area == null ||
+        price == null ||
+        phone == null) {
+      _showMessage('الرجاء تعبئة كل الحقول بشكل صحيح');
+      return;
+    }
+
+    context.read<ButtonCubit>().excute(
+          usecase: sl<CreatePropertyUseCase>(),
+          params: CreatePropertyParams(
+            ownerId: userId,
+            translations: [
+              for (final language in ['ar', 'en'])
+                TranslationParam(
+                  language: language,
+                  title: title,
+                  description: description,
+                ),
+            ],
+            bedrooms: bedrooms,
+            bathrooms: bathrooms,
+            area: area,
+            price: price,
+            ownerPhone: phone,
+            listingType: listingType,
+            images: _selectedImages.map((image) => image.path).toList(),
+            propertyTypeId: propertyType.id,
+            locationId: location.id,
+          ),
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final gap = SizedBox(height: context.h(10));
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -142,133 +161,96 @@ class _CreatePostPageState extends State<CreatePostPage> {
           listener: (context, state) {
             if (state is ButtonSuccessState) {
               _resetForm();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('تم إنشاء العقار بنجاح')),
-              );
+              _showMessage('تم إنشاء العقار بنجاح');
             }
             if (state is ButtonFailureState) {
-              print('Error: ${state.errorMessage}');
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(state.errorMessage)),
-              );
+              _showMessage(state.errorMessage);
             }
           },
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: context.h(10)),
-                  CustomText(
-                    text: "Create Post",
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(context.w(20)),
+            child: Column(
+              key: ValueKey(_formVersion),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CustomText(
+                  text: 'Create Post',
+                  fontSize: context.sp(20),
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+                gap,
+                _buildField(_titleController, 'Title', CupertinoIcons.textformat),
+                gap,
+                _buildField(_bedroomsController, 'Bedrooms', CupertinoIcons.bed_double),
+                gap,
+                _buildField(_bathroomsController, 'Bathrooms', CupertinoIcons.drop),
+                gap,
+                _buildField(_areaController, 'Area', CupertinoIcons.arrow_up_left_arrow_down_right),
+                gap,
+                _buildField(_priceController, 'Price', CupertinoIcons.money_dollar),
+                gap,
+                _buildField(_ownerNumberController, 'Owner Number', CupertinoIcons.phone),
+                gap,
+                CustomDropDownTextField(
+                  hintText: 'Listing Type',
+                  icon: CupertinoIcons.keyboard,
+                  items: const ['Rent', 'Sale'],
+                  onChanged: (value) => _listingType = value,
+                ),
+                gap,
+                BlocProvider(
+                  create: (_) => sl<PropertyTypeCubit>()..getAllPropertyTypes(),
+                  child: ProperyTypeBlocListener(
+                    onSelected: (type) => _selectedPropertyType = type,
                   ),
-                  SizedBox(height: context.h(10)),
-                  CustomTextField(
-                    controller: _titleController,
-                    hintText: "Title",
-                    isPassword: false,
-                    icon: CupertinoIcons.textformat,
+                ),
+                gap,
+                BlocProvider(
+                  create: (_) => sl<GetlocationCubit>()..getAllLocations(),
+                  child: LocationBlocBuilder(
+                    onSelected: (location) => _selectedLocation = location,
                   ),
-                  SizedBox(height: context.h(10)),
-                  CustomTextField(
-                    controller: _bedroomsController,
-                    hintText: "Bedrooms",
-                    isPassword: false,
-                    icon: CupertinoIcons.bed_double,
-                  ),
-                  SizedBox(height: context.h(10)),
-                  CustomTextField(
-                    controller: _bathroomsController,
-                    hintText: "Bathrooms",
-                    isPassword: false,
-                    icon: CupertinoIcons.drop,
-                  ),
-                  SizedBox(height: context.h(10)),
-                  CustomTextField(
-                    controller: _areaController,
-                    hintText: "Area",
-                    isPassword: false,
-                    icon: CupertinoIcons.arrow_up_left_arrow_down_right,
-                  ),
-                  SizedBox(height: context.h(10)),
-                  CustomTextField(
-                    controller: _priceController,
-                    hintText: "Price",
-                    isPassword: false,
-                    icon: CupertinoIcons.money_dollar,
-                  ),
-                  SizedBox(height: context.h(10)),
-                  CustomTextField(
-                    controller: _ownerNumberController,
-                    hintText: "Owner Number",
-                    isPassword: false,
-                    icon: CupertinoIcons.phone,
-                  ),
-                  SizedBox(height: context.h(10)),
-                  
-                  CustomDropDownTextField(
-                    hintText: "Listing Type",
-                    icon: CupertinoIcons.keyboard,
-                    items: ["Rent","Sale"],
-                  onChanged: (value) {
-                    
-                  },
-                  ),
-                  BlocProvider(
-                    key: _propertyTypeKey, 
-                    create: (_) => sl<PropertyTypeCubit>()..getAllPropertyTypes(),
-                    child: ProperyTypeBlocListener(
-                      onSelected: (type) {
-                        setState(() => _selectedPropertyType = type);
-                      },
-                    ),
-                  ),
-                  SizedBox(height: context.h(10)),
-                  BlocProvider(
-                    key: _locationKey, 
-                    create: (_) => sl<GetlocationCubit>()..getAllLocations(),
-                    child: LocationBlocBuilder(
-                      onSelected: (location) {
-                        setState(() => _selectedLocation = location);
-                      },
-                    ),
-                  ),
-                  SizedBox(height: context.h(10)),
-                  CustomTextField(
-                    controller: _descriptionController,
-                    hintText: "Description",
-                    isPassword: false,
-                    height: 100,
-                    isDescription: true,
-                  ),
-                  SizedBox(height: context.h(10)),
-                  CustomMultiImagePicker(
-                    initialImages: selectedImages,
-                    label: "Property Images",
-                    maxImages: 10,
-                    onImagesPicked: (List<File> images) {
-                      setState(() => selectedImages = images);
-                    },
-                  ),
-                  SizedBox(height: context.h(20)),
-                  Builder(
-                    builder: (context) {
-                      return BasicAppButton(
-                        onPressed: () => _onCreatePressed(context),
-                        title: "Create Post",
-                      );
-                    },
-                  ),
-                ],
-              ),
+                ),
+                gap,
+                CustomTextField(
+                  controller: _descriptionController,
+                  hintText: 'Description',
+                  isPassword: false,
+                  height: context.h(100),
+                  isDescription: true,
+                ),
+                gap,
+                CustomMultiImagePicker(
+                  initialImages: _selectedImages,
+                  label: 'Property Images',
+                  maxImages: 10,
+                  onImagesPicked: (images) =>
+                      setState(() => _selectedImages = images),
+                ),
+                SizedBox(height: context.h(20)),
+                BasicAppButton(
+                  title: 'Create Post',
+                  onPressed: _onCreatePressed,
+                ),
+              ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildField(
+    TextEditingController controller,
+    String hint,
+    IconData icon,
+  ) {
+    return CustomTextField(
+      controller: controller,
+      hintText: hint,
+      isPassword: false,
+      icon: icon,
     );
   }
 }

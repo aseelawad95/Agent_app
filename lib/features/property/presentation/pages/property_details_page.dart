@@ -3,6 +3,7 @@ import 'package:agent_app/core/constants/app_colors.dart';
 import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/core/helper_function/token_helper.dart';
 import 'package:agent_app/features/favorite/presentation/bloc/toggleFavorite/toggle_favorite_cubit.dart';
+import 'package:agent_app/features/property/domain/entities/location.dart';
 import 'package:agent_app/features/property/domain/entities/property_details.dart';
 import 'package:agent_app/features/property/presentation/widgets/description_text.dart';
 import 'package:agent_app/features/property/presentation/widgets/image_gallery.dart';
@@ -25,7 +26,7 @@ class PropertyDetailsPage extends StatefulWidget {
 }
 
 class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
-  final PageController _pageController = PageController();
+  final _pageController = PageController();
   int _currentImage = 0;
   bool _isDescriptionExpanded = false;
 
@@ -35,6 +36,28 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     super.dispose();
   }
 
+  Future<void> _toggleFavorite(ToggleFavoriteCubit cubit) async {
+    final userId = await TokenHelper.getUserId();
+    if (!mounted) return;
+
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الرجاء تسجيل الدخول')),
+      );
+      return;
+    }
+    cubit.toggleFavorite(widget.property.id, userId);
+  }
+
+  void _openMap(Location location) {
+    // Navigator.push(
+    //   context,
+    //   MaterialPageRoute(
+    //     builder: (_) => LocationMapScreen(location: location),
+    //   ),
+    // );
+  }
+
   @override
   Widget build(BuildContext context) {
     final property = widget.property;
@@ -42,7 +65,7 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     return BlocProvider.value(
       value: sl<ToggleFavoriteCubit>(),
       child: Scaffold(
-        backgroundColor: AppColors.primaryColor,
+        backgroundColor: Colors.white,
         body: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
@@ -55,108 +78,96 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
                 onPageChanged: (i) => setState(() => _currentImage = i),
               ),
             ),
-            SliverToBoxAdapter(
-              child: Transform.translate(
-                offset: Offset(0, -context.h(20)),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(context.r(24)),
-                    ),
+            SliverToBoxAdapter(child: _buildDetails(context)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetails(BuildContext context) {
+    final property = widget.property;
+    final location = property.location;
+
+    return Transform.translate(
+      offset: Offset(0, -context.h(20)),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(context.r(24)),
+          ),
+        ),
+        padding: EdgeInsets.fromLTRB(
+          context.md,
+          context.lg,
+          context.md,
+          context.md,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BlocBuilder<ToggleFavoriteCubit, ToggleFavoriteState>(
+              builder: (context, _) {
+                final cubit = context.read<ToggleFavoriteCubit>();
+                return TitleAndPriceSection(
+                  property: property,
+                  isFavorite: cubit.isFavoriteOr(
+                    property.id,
+                    property.isFavourite,
                   ),
-                  padding: EdgeInsets.fromLTRB(
-                    context.md,
-                    context.lg,
-                    context.md,
-                    context.md,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      BlocBuilder<ToggleFavoriteCubit, ToggleFavoriteState>(
-                        builder: (context, _) {
-                          final cubit = context.read<ToggleFavoriteCubit>();
-                          return TitleAndPriceSection(
-                            property: property,
-                            isFavorite: cubit.isFavoriteOr(
-                              property.id,
-                              property.isFavourite,
-                            ),
-                            onFavoriteTap: () async {
-                              final userId = await TokenHelper.getUserId();
-                              if (userId == null) return;
-                              cubit.toggleFavorite(property.id, userId);
-                            },
-                          );
-                        },
-                      ),
-                      SizedBox(height: context.lg),
-                      StatsRow(property: property),
-                      SizedBox(height: context.lg),
-                      SectionTitle(title: 'Property Description'),
-                      SizedBox(height: context.sm),
-                      DescriptionText(
-                        text: property.description ?? "",
-                        isExpanded: _isDescriptionExpanded,
-                        onToggle: () => setState(
-                          () => _isDescriptionExpanded =
-                              !_isDescriptionExpanded,
-                        ),
-                      ),
-                      SizedBox(height: context.lg),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          SectionTitle(title: 'Location'),
-                          if (property.location != null)
-                            CustomText(
-                              text: 'View On Map',
-                              color: AppColors.primaryColor,
-                              fontSize: context.sp(13),
-                              fontWeight: FontWeight.w600,
-                              onTap: () {
-                                // Navigator.push(
-                                //   context,
-                                //   MaterialPageRoute(
-                                //     builder: (_) => LocationMapScreen(
-                                //       location: property.location!,
-                                //     ),
-                                //   ),
-                                // );
-                              },
-                            ),
-                        ],
-                      ),
-                      SizedBox(height: context.sm),
-                      if (property.location != null)
-                        MapPreview(location: property.location!)
-                      else
-                        Container(
-                          height: context.h(140),
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade200,
-                            borderRadius: BorderRadius.circular(context.r(16)),
-                          ),
-                          alignment: Alignment.center,
-                          child: CustomText(
-                            text: 'Location not available',
-                            color: Colors.grey,
-                            fontSize: context.sp(14),
-                          ),
-                        ),
-                      SizedBox(height: context.lg),
-                      SectionTitle(title: 'Listing Owner'),
-                      SizedBox(height: context.sm),
-                      OwnerCard(
-                        owner: property.owner,
-                        propertyId: property.id,
-                      ),
-                    ],
-                  ),
-                ),
+                  onFavoriteTap: () => _toggleFavorite(cubit),
+                );
+              },
+            ),
+            SizedBox(height: context.lg),
+            StatsRow(property: property),
+            SizedBox(height: context.lg),
+            SectionTitle(title: 'Property Description'),
+            SizedBox(height: context.sm),
+            DescriptionText(
+              text: property.description ?? '',
+              isExpanded: _isDescriptionExpanded,
+              onToggle: () => setState(
+                () => _isDescriptionExpanded = !_isDescriptionExpanded,
               ),
             ),
+            SizedBox(height: context.lg),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                SectionTitle(title: 'Location'),
+                if (location != null)
+                  CustomText(
+                    text: 'View On Map',
+                    color: AppColors.primaryColor,
+                    fontSize: context.sp(13),
+                    fontWeight: FontWeight.w600,
+                    onTap: () => _openMap(location),
+                  ),
+              ],
+            ),
+            SizedBox(height: context.sm),
+            if (location != null)
+              MapPreview(location: location)
+            else
+              Container(
+                height: context.h(140),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(context.r(16)),
+                ),
+                alignment: Alignment.center,
+                child: CustomText(
+                  text: 'Location not available',
+                  color: Colors.grey,
+                  fontSize: context.sp(14),
+                ),
+              ),
+            SizedBox(height: context.lg),
+            SectionTitle(title: 'Listing Owner'),
+            SizedBox(height: context.sm),
+            OwnerCard(owner: property.owner, propertyId: property.id),
           ],
         ),
       ),

@@ -16,8 +16,8 @@ class FavoritePage extends StatefulWidget {
 }
 
 class _FavoritePageState extends State<FavoritePage> {
-  String? userId;
-  bool isLoading = true;
+  String? _userId;
+  bool _isLoading = true;
 
   @override
   void initState() {
@@ -27,54 +27,49 @@ class _FavoritePageState extends State<FavoritePage> {
 
   Future<void> _loadUserId() async {
     final id = await TokenHelper.getUserId();
-
+    if (!mounted) return;
     setState(() {
-      userId = id;
-      isLoading = false;
+      _userId = id;
+      _isLoading = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
+        backgroundColor: Colors.white,
         leading: IconButton(
           onPressed: () => Navigator.maybePop(context),
-          icon: Icon(CupertinoIcons.arrow_left),
+          icon: Icon(CupertinoIcons.arrow_left, size: context.r(24)),
         ),
         title: CustomText(
-          text: "Favorites",
+          text: 'Favorites',
           color: Colors.black,
           fontWeight: FontWeight.bold,
-          fontSize: 20,
+          fontSize: context.sp(20),
         ),
       ),
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.only(left: 20, right: 20),
-          child: isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : userId == null
-              ? const Center(child: Text("User not logged in"))
-              : CustomScrollView(
-                  slivers: [
-                    SliverToBoxAdapter(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          BlocProvider(
-                            create: (_) =>
-                                sl<GetFavoriteUserCubit>()
-                                  ..getFavoritesByUserId(userId!),
-                            child: FavoriteListWidget(userId: userId!),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-        ),
+      body: SafeArea(child: _buildBody()),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final userId = _userId;
+    if (userId == null) {
+      return const Center(child: Text('User not logged in'));
+    }
+
+    return BlocProvider(
+      create: (_) => sl<GetFavoriteUserCubit>()..getFavoritesByUserId(userId),
+      child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: context.w(20)),
+        child: FavoriteListWidget(userId: userId),
       ),
     );
   }

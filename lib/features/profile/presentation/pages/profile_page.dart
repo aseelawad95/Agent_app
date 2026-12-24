@@ -1,7 +1,6 @@
 import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/core/helper_function/token_helper.dart';
 import 'package:agent_app/features/favorite/presentation/pages/favorite_page.dart';
-import 'package:agent_app/features/profile/data/models/user_model.dart';
 import 'package:agent_app/features/profile/presentation/bloc/editUser/edit_user_cubit.dart';
 import 'package:agent_app/features/profile/presentation/bloc/get_userby_id/get_userby_id_cubit.dart';
 import 'package:agent_app/features/profile/presentation/widgets/account_status_card.dart';
@@ -55,15 +54,32 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _onUpdate(BuildContext context, String userId) {
+    final userState = context.read<GetUserbyIdCubit>().state;
+    if (userState is! GetUserByIdLoaded) return;
+
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+
+    if (name.isEmpty || email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الاسم والإيميل مطلوبين')),
+      );
+      return;
+    }
+
     context.read<EditUserCubit>().editUser(
-          userId,
-          UserModel(
-            id: userId,
-            userName: _nameController.text.trim(),
-            email: _emailController.text.trim(),
-            phoneNumber: "",
-          ),
+          userId: userId,
+          userName: name,
+          email: email,
+          phoneNumber: userState.user.phoneNumber,
         );
+  }
+
+  void _openFavorites(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const FavoritePage()),
+    );
   }
 
   @override
@@ -132,11 +148,11 @@ class _ProfilePageState extends State<ProfilePage> {
                 onChanged: (value) => setState(() => _isAccountActive = value),
               ),
               SizedBox(height: context.md),
-               MenuCard(
-                onTap:(){
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => FavoritePage(), ));
-                } ,
-                icon: Icons.favorite, label: 'Favorites'),
+              MenuCard(
+                icon: Icons.favorite,
+                label: 'Favorites',
+                onTap: () => _openFavorites(context),
+              ),
               SizedBox(height: context.md),
               const MenuCard(
                 icon: Icons.credit_card_outlined,

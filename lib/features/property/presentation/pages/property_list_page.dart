@@ -1,10 +1,9 @@
-// lib/features/property/presentation/widgets/property_list.dart
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/property/domain/entities/property.dart';
 import 'package:agent_app/features/property/presentation/bloc/getproperty/getproperty_cubit.dart';
 import 'package:agent_app/features/property/presentation/widgets/property_listview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 
 class PropertyListPage extends StatelessWidget {
   const PropertyListPage({
@@ -22,41 +21,56 @@ class PropertyListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (properties != null) {
-      return PropertyListView(
-        properties: properties!,
-        asSliver: asSliver,
-        shrinkWrap: shrinkWrap,
-        physics: physics,
+    final givenProperties = properties;
+    if (givenProperties != null) return _buildList(context, givenProperties);
+
+    return BlocBuilder<GetPropertyCubit, GetPropertyState>(
+      builder: (context, state) {
+        return switch (state) {
+          GetpropertyLoading() => _wrap(
+              const Center(child: CircularProgressIndicator()),
+            ),
+          GetpropertyError(:final message) => _wrap(
+              _buildError(context, message),
+            ),
+          GetpropertyLoaded(:final property) => _buildList(context, property),
+          _ => _wrap(const SizedBox.shrink()),
+        };
+      },
+    );
+  }
+
+  Widget _buildList(BuildContext context, List<Property> items) {
+    if (items.isEmpty) {
+      return _wrap(
+        Padding(
+          padding: EdgeInsets.all(context.lg),
+          child: const Center(child: Text('ما في عقارات حالياً')),
+        ),
       );
     }
 
-    return BlocListener<GetPropertyCubit, GetPropertyState>(
-      listener: (context, state) {
-        if (state is GetpropertyError) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
-        }
-      },
-      child: BlocBuilder<GetPropertyCubit, GetPropertyState>(
-        builder: (context, state) {
-          return switch (state) {
-            GetpropertyLoading() => _wrap(
-              const Center(child: CircularProgressIndicator()),
-            ),
-            GetpropertyError(:final message) => _wrap(
-              Center(child: Text(message)),
-            ),
-            GetpropertyLoaded(:final property) => PropertyListView(
-              properties: property,
-              asSliver: asSliver,
-              shrinkWrap: shrinkWrap,
-              physics: physics,
-            ),
-            _ => _wrap(const SizedBox.shrink()),
-          };
-        },
+    return PropertyListView(
+      properties: items,
+      asSliver: asSliver,
+      shrinkWrap: shrinkWrap,
+      physics: physics,
+    );
+  }
+
+  Widget _buildError(BuildContext context, String message) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(message, textAlign: TextAlign.center),
+          SizedBox(height: context.sm),
+          TextButton(
+            onPressed: () =>
+                context.read<GetPropertyCubit>().getAllProperties(),
+            child: const Text('حاول مرة ثانية'),
+          ),
+        ],
       ),
     );
   }
@@ -64,6 +78,3 @@ class PropertyListPage extends StatelessWidget {
   Widget _wrap(Widget child) =>
       asSliver ? SliverToBoxAdapter(child: child) : child;
 }
-
-
-
