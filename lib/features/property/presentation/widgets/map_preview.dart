@@ -1,4 +1,4 @@
-import 'package:agent_app/core/helper_function/responsiveExtension.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/property/domain/entities/location.dart';
 import 'package:agent_app/features/property/presentation/widgets/location_map.dart';
 import 'package:flutter/material.dart';

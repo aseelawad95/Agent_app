@@ -1,7 +1,7 @@
 import 'package:agent_app/common/widgets/basic_app_button.dart';
 import 'package:agent_app/common/widgets/custom_text.dart';
 import 'package:agent_app/core/constants/app_colors.dart';
-import 'package:agent_app/core/helper_function/responsiveExtension.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/profile/presentation/bloc/editUser/edit_user_cubit.dart';
 import 'package:agent_app/features/profile/presentation/bloc/get_userby_id/get_userby_id_cubit.dart';
 import 'package:agent_app/features/profile/presentation/widgets/app_text_field.dart';

@@ -1,5 +1,5 @@
 import 'package:agent_app/common/widgets/custom_text.dart';
-import 'package:agent_app/core/helper_function/responsiveExtension.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/property/presentation/bloc/getproperty/getproperty_cubit.dart';
 import 'package:agent_app/features/property/presentation/pages/property_list_page.dart';
 import 'package:agent_app/service_locator.dart';

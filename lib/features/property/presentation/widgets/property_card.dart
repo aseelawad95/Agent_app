@@ -1,5 +1,5 @@
 import 'package:agent_app/core/constants/app_colors.dart';
-import 'package:agent_app/core/helper_function/responsiveExtension.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/favorite/presentation/widgets/favorite_button.dart';
 import 'package:agent_app/features/property/presentation/widgets/verified_badge.dart';
 import 'package:cached_network_image/cached_network_image.dart';

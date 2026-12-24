@@ -85,6 +85,8 @@ void setupServiceLocator() {
   sl.registerLazySingleton<LocationUseCase>(() => LocationUseCase());
    sl.registerLazySingleton<EditUserUseCase>(() => EditUserUseCase());
    sl.registerLazySingleton<GetUserByIdUseCase>(() => GetUserByIdUseCase());
+     sl.registerLazySingleton<GetFavoritesByUserIdUseCase>(() => GetFavoritesByUserIdUseCase());
+
 
 
 

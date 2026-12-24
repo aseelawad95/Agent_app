@@ -1,6 +1,6 @@
 import 'package:agent_app/common/widgets/custom_text.dart';
 import 'package:agent_app/core/constants/app_colors.dart';
-import 'package:agent_app/core/helper_function/responsiveExtension.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/core/helper_function/token_helper.dart';
 import 'package:agent_app/features/favorite/presentation/bloc/toggleFavorite/toggle_favorite_cubit.dart';
 import 'package:agent_app/features/property/domain/entities/property_details.dart';

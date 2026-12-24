@@ -1,4 +1,4 @@
-import 'package:agent_app/core/helper_function/responsiveExtension.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/favorite/presentation/bloc/toggleFavorite/toggle_favorite_cubit.dart';
 import 'package:agent_app/features/property/domain/entities/property.dart';
 import 'package:agent_app/features/property/presentation/bloc/propertyDetails/property_details_cubit.dart';

@@ -3,7 +3,7 @@ import 'package:agent_app/common/widgets/basic_app_button.dart';
 import 'package:agent_app/common/widgets/custom_text.dart';
 import 'package:agent_app/common/widgets/custom_textfield.dart';
 import 'package:agent_app/core/constants/app_colors.dart';
-import 'package:agent_app/core/helper_function/responsiveExtension.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/auth/data/models/send_sode_model.dart';
 import 'package:agent_app/features/auth/domain/usecase/sendCode.dart';
 import 'package:agent_app/features/auth/presentation/pages/otp_password_page.dart';

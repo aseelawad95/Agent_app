@@ -1,5 +1,5 @@
 import 'package:agent_app/common/widgets/custom_text.dart';
-import 'package:agent_app/core/helper_function/responsiveExtension.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/profile/presentation/bloc/get_userby_id/get_userby_id_cubit.dart';
 import 'package:agent_app/features/profile/presentation/widgets/profile_header.dart';
 import 'package:flutter/material.dart';

@@ -2,7 +2,7 @@ import 'package:agent_app/common/button/button_cubit.dart';
 import 'package:agent_app/common/widgets/basic_app_button.dart';
 import 'package:agent_app/common/widgets/custom_text.dart';
 import 'package:agent_app/core/constants/app_colors.dart';
-import 'package:agent_app/core/helper_function/responsiveExtension.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/auth/presentation/pages/new_password_page.dart';
 import 'package:agent_app/features/auth/presentation/widgets/resend_count_doun.dart';
 import 'package:flutter/cupertino.dart';

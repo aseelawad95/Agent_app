@@ -1,4 +1,4 @@
-import 'package:agent_app/core/helper_function/responsiveExtension.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/property/domain/entities/property_details.dart';
 import 'package:agent_app/features/property/presentation/widgets/state_card.dart';
 import 'package:flutter/material.dart';
