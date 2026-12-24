@@ -4,27 +4,24 @@ import 'package:agent_app/features/property/domain/usecase/property_usecase.dart
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
-
 part 'getproperty_state.dart';
 
 class GetPropertyCubit extends Cubit<GetPropertyState> {
- 
-final PropertyUseCase propertyUseCase;
+  GetPropertyCubit(this.propertyUseCase) : super(GetpropertyInitial());
 
-    GetPropertyCubit(this.propertyUseCase) : super(GetpropertyInitial());
+  final PropertyUseCase propertyUseCase;
 
-   PropertyFilterParams _currentFilter = const PropertyFilterParams();
+  PropertyFilterParams _currentFilter = const PropertyFilterParams();
   PropertyFilterParams get currentFilter => _currentFilter;
 
   Future<void> getAllProperties() async {
     emit(GetpropertyLoading());
     final result = await propertyUseCase.call();
+    if (isClosed) return;
+
     result.fold(
       (failure) => emit(GetpropertyError(failure.message.toString())),
-      (property){
-        print('Fetched ${property.length} properties: ${property.map((p) => p.id).toList()}');
-        emit(GetpropertyLoaded(property));
-      } 
+      (properties) => emit(GetpropertyLoaded(properties)),
     );
   }
 
@@ -32,9 +29,11 @@ final PropertyUseCase propertyUseCase;
     _currentFilter = filter;
     emit(GetpropertyLoading());
     final result = await propertyUseCase.call(param: filter);
+    if (isClosed) return;
+
     result.fold(
       (failure) => emit(GetpropertyError(failure.message.toString())),
-      (property) => emit(GetpropertyLoaded(property)),
+      (properties) => emit(GetpropertyLoaded(properties)),
     );
   }
 
@@ -44,6 +43,7 @@ final PropertyUseCase propertyUseCase;
       _currentFilter.copyWith(
         search: true,
         keyword: trimmed.isEmpty ? null : trimmed,
+        clearKeyword: trimmed.isEmpty,
       ),
     );
   }
@@ -52,5 +52,4 @@ final PropertyUseCase propertyUseCase;
     _currentFilter = const PropertyFilterParams();
     await getAllProperties();
   }
-  
 }

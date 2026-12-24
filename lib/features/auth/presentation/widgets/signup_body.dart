@@ -7,7 +7,6 @@ import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/auth/data/models/signup_model.dart';
 import 'package:agent_app/features/auth/domain/usecase/signup.dart';
 import 'package:agent_app/features/auth/presentation/pages/login_page.dart';
-import 'package:agent_app/features/auth/presentation/pages/signup_page.dart';
 import 'package:agent_app/features/auth/presentation/widgets/custom_toggle_tab.dart';
 import 'package:agent_app/service_locator.dart';
 import 'package:flutter/cupertino.dart';

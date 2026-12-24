@@ -1,5 +1,5 @@
 import 'package:agent_app/features/auth/presentation/pages/send_code_page.dart';
-import 'package:agent_app/features/auth/presentation/widgets/OTP_password_body.dart';
+import 'package:agent_app/features/auth/presentation/widgets/otp_password_body.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 

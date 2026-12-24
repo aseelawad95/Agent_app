@@ -1,9 +1,7 @@
 import 'package:agent_app/common/widgets/custom_text.dart';
-import 'package:agent_app/core/constants/app_colors.dart';
 import 'package:agent_app/features/propertyType/presentation/bloc/property_type_cubit.dart';
 import 'package:agent_app/features/propertyType/presentation/pages/property_type_details.dart';
 import 'package:agent_app/features/propertyType/presentation/widgets/container_data.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
