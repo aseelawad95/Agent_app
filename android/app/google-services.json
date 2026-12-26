@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "183454279490",
+    "project_id": "real-estate-5753e",
+    "storage_bucket": "real-estate-5753e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:183454279490:android:5cf69dfafffe48ce198adb",
+        "android_client_info": {
+          "package_name": "com.example.agent_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOfPT2kYJStXsAKikTK0ljt_A7aD2-y5U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:183454279490:android:c3a5486202e0b3f1198adb",
+        "android_client_info": {
+          "package_name": "com.example.kashop"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOfPT2kYJStXsAKikTK0ljt_A7aD2-y5U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:183454279490:android:2ea2c3f818103897198adb",
+        "android_client_info": {
+          "package_name": "com.example.real_estate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOfPT2kYJStXsAKikTK0ljt_A7aD2-y5U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

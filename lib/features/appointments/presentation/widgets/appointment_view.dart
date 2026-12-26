@@ -7,6 +7,10 @@ import 'package:agent_app/features/appointments/presentation/bloc/getAppointment
 import 'package:agent_app/features/appointments/presentation/widgets/appointment_card.dart';
 import 'package:agent_app/features/appointments/presentation/widgets/appointment_filter_bar.dart';
 import 'package:agent_app/features/appointments/presentation/widgets/appointments_search_field.dart';
+import 'package:agent_app/features/notification/presentation/bloc/get_notification/get_notification_cubit.dart';
+import 'package:agent_app/features/notification/presentation/pages/notification_page.dart';
+import 'package:agent_app/features/notification/presentation/widgets/notification_bell_icon.dart';
+import 'package:agent_app/service_locator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -23,16 +27,20 @@ class _AppointmentsViewState extends State<AppointmentsView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ChangeAppointmentStatusCubit,
-        ChangeAppointmentStatusState>(
+    return BlocListener<
+      ChangeAppointmentStatusCubit,
+      ChangeAppointmentStatusState
+    >(
       listener: (context, state) {
         if (state is ChangeStatusSuccess) {
-          context
-              .read<GetAppointmentsCubit>()
-              .updateStatus(state.id, state.status);
+          context.read<GetAppointmentsCubit>().updateStatus(
+            state.id,
+            state.status,
+          );
         } else if (state is ChangeStatusError) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(state.message)));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       child: Scaffold(
@@ -48,13 +56,13 @@ class _AppointmentsViewState extends State<AppointmentsView> {
             color: AppColors.primaryColor,
           ),
           actions: [
-            IconButton(
-              onPressed: () {
-                // TODO: صفحة الإشعارات
-              },
-              icon: Icon(
-                Icons.notifications_none,
-                color: AppColors.primaryColor,
+            Padding(
+              padding: EdgeInsets.only(right: context.w(16)),
+              child: Center(
+                child: BlocProvider.value(
+                  value: sl<GetNotificationCubit>(),
+                  child: const NotificationBellIcon(),
+                ),
               ),
             ),
           ],
@@ -121,8 +129,7 @@ class _AppointmentsViewState extends State<AppointmentsView> {
       return (_filter == null || a.status == _filter) &&
           (a.customerName.toLowerCase().contains(query) ||
               a.propertyTitle.toLowerCase().contains(query));
-    }).toList()
-      ..sort((a, b) => a.date.compareTo(b.date));
+    }).toList()..sort((a, b) => a.date.compareTo(b.date));
 
     final groups = <DateTime, List<AppointmentEntity>>{};
     for (final a in filtered) {
@@ -133,8 +140,7 @@ class _AppointmentsViewState extends State<AppointmentsView> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.all(context.w(16)),
       children: [
-        if (groups.isEmpty)
-          const Center(child: Text('No appointments found')),
+        if (groups.isEmpty) const Center(child: Text('No appointments found')),
         for (final MapEntry(key: day, value: items) in groups.entries) ...[
           Padding(
             padding: EdgeInsets.only(bottom: context.h(10)),

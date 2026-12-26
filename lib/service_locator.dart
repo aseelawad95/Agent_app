@@ -22,6 +22,11 @@ import 'package:agent_app/features/location/data/source/location_apiservice.dart
 import 'package:agent_app/features/location/domain/repository/location_repo.dart';
 import 'package:agent_app/features/location/domain/usecase/location_usecase.dart';
 import 'package:agent_app/features/location/presentation/bloc/getlocation/getlocation_cubit.dart';
+import 'package:agent_app/features/notification/data/repository/notification_repo_impl.dart';
+import 'package:agent_app/features/notification/data/source/notification_apiservice.dart';
+import 'package:agent_app/features/notification/domain/repository/notification_repo.dart';
+import 'package:agent_app/features/notification/domain/usecase/get_all_notification_usecase.dart';
+import 'package:agent_app/features/notification/presentation/bloc/get_notification/get_notification_cubit.dart';
 import 'package:agent_app/features/profile/data/repository/profile_repo_impl.dart';
 import 'package:agent_app/features/profile/data/source/profile_api_service.dart';
 import 'package:agent_app/features/profile/domain/repository/profile_repo.dart';
@@ -56,9 +61,11 @@ void setupServiceLocator() {
   sl.registerSingleton<PropertyApiService>(PropertyApiServiceImp());
   sl.registerSingleton<FavoriteApiService>(FavoriteApiServiceImp());
   sl.registerSingleton<PropertyTypeApiService>(PropertyTypeApiServiceImp());
-   sl.registerSingleton<LocationApiService>(LocationApiServiceImp());
-    sl.registerSingleton<ProfileApiService>(ProfileApiServiceImp());
-    sl.registerSingleton<AppointmentApiService>(AppointmentApiServiceImp());
+  sl.registerSingleton<LocationApiService>(LocationApiServiceImp());
+  sl.registerSingleton<ProfileApiService>(ProfileApiServiceImp());
+  sl.registerSingleton<AppointmentApiService>(AppointmentApiServiceImp());
+    sl.registerSingleton<NotificationApiService>(NotificationApiServiceImp());
+
 
 
 
@@ -74,6 +81,7 @@ void setupServiceLocator() {
   sl.registerSingleton<LocationRepository>(LocationRepositoryImpl(sl<LocationApiService>()),);
   sl.registerSingleton<ProfileRepository>(UserRepositoryImpl(sl<ProfileApiService>()));
   sl.registerSingleton<AppointmentRepository>(AppointmentRepositoryImpl(sl<AppointmentApiService>()),);
+   sl.registerSingleton<NotificationRepository>(NotificationRepositoryImpl(sl<NotificationApiService>()));
 
     
 
@@ -90,12 +98,13 @@ void setupServiceLocator() {
   sl.registerLazySingleton<PropertyTypeUseCase>(() => PropertyTypeUseCase());
   sl.registerLazySingleton<CreatePropertyUseCase>(() => CreatePropertyUseCase());
   sl.registerLazySingleton<LocationUseCase>(() => LocationUseCase());
-   sl.registerLazySingleton<EditUserUseCase>(() => EditUserUseCase());
-   sl.registerLazySingleton<GetUserByIdUseCase>(() => GetUserByIdUseCase());
-     sl.registerLazySingleton<GetFavoritesByUserIdUseCase>(() => GetFavoritesByUserIdUseCase());
+  sl.registerLazySingleton<EditUserUseCase>(() => EditUserUseCase());
+  sl.registerLazySingleton<GetUserByIdUseCase>(() => GetUserByIdUseCase());
+  sl.registerLazySingleton<GetFavoritesByUserIdUseCase>(() => GetFavoritesByUserIdUseCase());
   sl.registerSingleton(GetAppointmentsUseCase());
 sl.registerSingleton(GetAppointmentByIdUseCase());
 sl.registerSingleton(ChangeAppointmentStatusUseCase());
+sl.registerLazySingleton<NotificationUseCase>(() => NotificationUseCase());
 
 
 
@@ -111,6 +120,7 @@ sl.registerSingleton(ChangeAppointmentStatusUseCase());
   sl.registerFactory<GetlocationCubit>(() => GetlocationCubit(sl<LocationUseCase>()),);
   sl.registerFactory<EditUserCubit>(() => EditUserCubit(sl<EditUserUseCase>()),);
    sl.registerFactory<GetUserbyIdCubit>(() => GetUserbyIdCubit(sl<GetUserByIdUseCase>()),);
+    sl.registerLazySingleton<GetNotificationCubit>(() => GetNotificationCubit(sl<NotificationUseCase>()),);
 
 
   
