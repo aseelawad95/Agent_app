@@ -1,9 +1,9 @@
 import 'package:agent_app/common/widgets/custom_text.dart';
 import 'package:agent_app/core/constants/app_colors.dart';
+import 'package:agent_app/core/helper_function/responsive_extension.dart';
 import 'package:agent_app/features/notification/domain/entities/notification_entity.dart';
 import 'package:agent_app/features/notification/presentation/widgets/notification_ui_helpers.dart';
 import 'package:flutter/material.dart';
-
 
 class NotificationCard extends StatelessWidget {
   const NotificationCard({super.key, required this.notification});
@@ -16,10 +16,10 @@ class NotificationCard extends StatelessWidget {
     final typeColor = notificationTypeColor(notification.type);
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(context.w(14)),
       decoration: BoxDecoration(
         color: isUnread ? Colors.white : Colors.white.withOpacity(0.6),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(context.r(16)),
         border: Border.all(
           color: isUnread
               ? AppColors.secondaryColor.withOpacity(0.5)
@@ -29,8 +29,8 @@ class NotificationCard extends StatelessWidget {
             ? [
                 BoxShadow(
                   color: AppColors.primaryColor.withOpacity(0.06),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+                  blurRadius: context.r(10),
+                  offset: Offset(0, context.h(4)),
                 ),
               ]
             : null,
@@ -39,8 +39,8 @@ class NotificationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: context.r(42),
+            height: context.r(42),
             decoration: BoxDecoration(
               color: typeColor.withOpacity(0.12),
               shape: BoxShape.circle,
@@ -48,10 +48,10 @@ class NotificationCard extends StatelessWidget {
             child: Icon(
               notificationTypeIcon(notification.type),
               color: typeColor,
-              size: 22,
+              size: context.r(22),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: context.w(12)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,7 +61,7 @@ class NotificationCard extends StatelessWidget {
                     Expanded(
                       child: CustomText(
                         text: notification.title,
-                        fontSize: 14,
+                        fontSize: context.sp(14),
                         fontWeight: FontWeight.w600,
                         color: AppColors.primaryText,
                         maxLines: 1,
@@ -70,9 +70,9 @@ class NotificationCard extends StatelessWidget {
                     ),
                     if (isUnread)
                       Container(
-                        width: 8,
-                        height: 8,
-                        margin: const EdgeInsets.only(left: 6),
+                        width: context.r(8),
+                        height: context.r(8),
+                        margin: EdgeInsets.only(left: context.w(6)),
                         decoration: BoxDecoration(
                           color: AppColors.fourthColor,
                           shape: BoxShape.circle,
@@ -80,18 +80,18 @@ class NotificationCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: context.xs),
                 CustomText(
                   text: notification.message,
-                  fontSize: 13,
+                  fontSize: context.sp(13),
                   color: AppColors.textColor,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: context.sm),
                 CustomText(
                   text: formatNotificationTime(notification.createdOn),
-                  fontSize: 11,
+                  fontSize: context.sp(11),
                   color: AppColors.grayColor,
                 ),
               ],
