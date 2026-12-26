@@ -1,5 +1,6 @@
 import 'package:agent_app/core/constants/app_colors.dart';
 import 'package:agent_app/core/helper_function/responsive_extension.dart';
+import 'package:agent_app/core/utils/format_price.dart';
 import 'package:agent_app/features/favorite/presentation/widgets/favorite_button.dart';
 import 'package:agent_app/features/property/presentation/widgets/verified_badge.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -150,7 +151,7 @@ class PropertyCard extends StatelessWidget {
             left: context.md,
             bottom: context.h(14),
             child: Text(
-              "\$${price.toString()}",
+            '${formatPrice(price)} JOD',
               style: TextStyle(
                 fontSize: context.sp(24),
                 fontWeight: FontWeight.bold,

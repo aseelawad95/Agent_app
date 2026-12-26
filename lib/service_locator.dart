@@ -22,6 +22,14 @@ import 'package:agent_app/features/location/data/source/location_apiservice.dart
 import 'package:agent_app/features/location/domain/repository/location_repo.dart';
 import 'package:agent_app/features/location/domain/usecase/location_usecase.dart';
 import 'package:agent_app/features/location/presentation/bloc/getlocation/getlocation_cubit.dart';
+import 'package:agent_app/features/message/data/repository/message_repo_imp.dart';
+import 'package:agent_app/features/message/data/source/message_api_service.dart';
+import 'package:agent_app/features/message/domain/repository/message_repo.dart';
+import 'package:agent_app/features/message/domain/usecase/find_conversation_usecase.dart';
+import 'package:agent_app/features/message/domain/usecase/get_conversation_message.dart';
+import 'package:agent_app/features/message/domain/usecase/get_conversation_usecase.dart';
+import 'package:agent_app/features/message/domain/usecase/mark_read_usecase.dart';
+import 'package:agent_app/features/message/domain/usecase/send_message_usecase.dart';
 import 'package:agent_app/features/notification/data/repository/notification_repo_impl.dart';
 import 'package:agent_app/features/notification/data/source/notification_apiservice.dart';
 import 'package:agent_app/features/notification/domain/repository/notification_repo.dart';
@@ -65,6 +73,8 @@ void setupServiceLocator() {
   sl.registerSingleton<ProfileApiService>(ProfileApiServiceImp());
   sl.registerSingleton<AppointmentApiService>(AppointmentApiServiceImp());
     sl.registerSingleton<NotificationApiService>(NotificationApiServiceImp());
+      sl.registerLazySingleton<MessageApiService>(() => MessageApiServiceImpl());
+
 
 
 
@@ -82,6 +92,8 @@ void setupServiceLocator() {
   sl.registerSingleton<ProfileRepository>(UserRepositoryImpl(sl<ProfileApiService>()));
   sl.registerSingleton<AppointmentRepository>(AppointmentRepositoryImpl(sl<AppointmentApiService>()),);
    sl.registerSingleton<NotificationRepository>(NotificationRepositoryImpl(sl<NotificationApiService>()));
+     sl.registerLazySingleton<MessageRepository>(() => MessageRepositoryImpl(sl<MessageApiService>()));
+
 
     
 
@@ -105,6 +117,12 @@ void setupServiceLocator() {
 sl.registerSingleton(GetAppointmentByIdUseCase());
 sl.registerSingleton(ChangeAppointmentStatusUseCase());
 sl.registerLazySingleton<NotificationUseCase>(() => NotificationUseCase());
+ sl.registerLazySingleton<SendMessageUseCase>(() => SendMessageUseCase());
+    sl.registerLazySingleton<GetConversationsUseCase>(() => GetConversationsUseCase());
+    sl.registerLazySingleton<GetConversationMessagesUseCase>(() => GetConversationMessagesUseCase());
+    sl.registerLazySingleton<MarkAsReadUseCase>(() => MarkAsReadUseCase());
+     sl.registerLazySingleton<FindConversationIdUseCase>(() => FindConversationIdUseCase());
+    
 
 
 
