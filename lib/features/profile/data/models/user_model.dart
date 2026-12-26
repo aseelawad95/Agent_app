@@ -1,8 +1,21 @@
-
-
 import 'package:agent_app/features/profile/domain/entities/user.dart';
+import 'package:json_annotation/json_annotation.dart';
 
+part 'user_model.g.dart';
+
+@JsonSerializable()
 class UserModel {
+  UserModel({
+    required this.id,
+    required this.userName,
+    required this.email,
+    required this.phoneNumber,
+    this.isBlocked,
+    this.role,
+    this.city,
+    this.street,
+  });
+
   final String id;
   final String userName;
   final String email;
@@ -12,29 +25,10 @@ class UserModel {
   final String? city;
   final String? street;
 
-  UserModel({
-    required this.id,
-    required this.userName,
-    required this.email,
-    required this.phoneNumber,
-     this.isBlocked,
-    this.role,
-    this.city,
-    this.street,
-  });
+  factory UserModel.fromJson(Map<String, dynamic> json) =>
+      _$UserModelFromJson(json);
 
-  factory UserModel.fromJson(Map<String, dynamic> json) {
-    return UserModel(
-      id: json['id'] as String,
-      userName: json['userName'] as String,
-      email: json['email'] as String,
-      phoneNumber: json['phoneNumber'] as String,
-      isBlocked: json['isBlocked'] as bool,
-      role: json['role'] as String?,
-      city: json['city'] as String?,
-      street: json['street'] as String?,
-    );
-  }
+  Map<String, dynamic> toJson() => _$UserModelToJson(this);
 
   User toEntity() {
     return User(
@@ -47,17 +41,5 @@ class UserModel {
       city: city,
       street: street ?? '',
     );
-  }
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'userName': userName,
-      'email': email,
-    'phoneNumber': phoneNumber,
-      'isBlocked': isBlocked,
-      'role': role,
-      'city': city,
-      'street': street,
-    };
   }
 }

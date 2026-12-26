@@ -1,4 +1,8 @@
 import 'package:agent_app/core/network/dio_client.dart';
+import 'package:agent_app/features/appointments/data/repository/appointment_repo_impl.dart';
+import 'package:agent_app/features/appointments/data/source/appointment_api_service.dart';
+import 'package:agent_app/features/appointments/domain/repository/appointment_repo.dart';
+import 'package:agent_app/features/appointments/domain/usecase/appointment_usecase.dart';
 import 'package:agent_app/features/auth/data/repository/auth_repo_imp.dart';
 import 'package:agent_app/features/auth/data/source/auth_service.dart';
 import 'package:agent_app/features/auth/domain/repository/auth_repo.dart';
@@ -54,6 +58,8 @@ void setupServiceLocator() {
   sl.registerSingleton<PropertyTypeApiService>(PropertyTypeApiServiceImp());
    sl.registerSingleton<LocationApiService>(LocationApiServiceImp());
     sl.registerSingleton<ProfileApiService>(ProfileApiServiceImp());
+    sl.registerSingleton<AppointmentApiService>(AppointmentApiServiceImp());
+
 
 
 
@@ -67,6 +73,7 @@ void setupServiceLocator() {
   sl.registerSingleton<PropertyTypeRepository>(PropertyTypeRepositoryImpl(sl<PropertyTypeApiService>()),);
   sl.registerSingleton<LocationRepository>(LocationRepositoryImpl(sl<LocationApiService>()),);
   sl.registerSingleton<ProfileRepository>(UserRepositoryImpl(sl<ProfileApiService>()));
+  sl.registerSingleton<AppointmentRepository>(AppointmentRepositoryImpl(sl<AppointmentApiService>()),);
 
     
 
@@ -86,6 +93,9 @@ void setupServiceLocator() {
    sl.registerLazySingleton<EditUserUseCase>(() => EditUserUseCase());
    sl.registerLazySingleton<GetUserByIdUseCase>(() => GetUserByIdUseCase());
      sl.registerLazySingleton<GetFavoritesByUserIdUseCase>(() => GetFavoritesByUserIdUseCase());
+  sl.registerSingleton(GetAppointmentsUseCase());
+sl.registerSingleton(GetAppointmentByIdUseCase());
+sl.registerSingleton(ChangeAppointmentStatusUseCase());
 
 
 

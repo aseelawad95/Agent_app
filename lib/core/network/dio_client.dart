@@ -56,6 +56,7 @@ class DioClient {
         url,
         data: data,
         options: options,
+        queryParameters: queryParameters,
         onSendProgress: onSendProgress,
         onReceiveProgress: onReceiveProgress,
       );

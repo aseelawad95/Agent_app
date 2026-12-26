@@ -22,7 +22,9 @@ class ApiUrls {
   static String propertyDetails(int id) => '${baseURL}Properties/$id';
   static final String notifications = '${baseURL}Notifications';
   static final String notificationHub = '$_host/hubs/notifications';
-  static final String appointment = '${baseURL}Appointments';
+    static final String appointment = '${baseURL}Appointments';
+  static String appointmentById(int id) => '$appointment/$id';
+  static String appointmentStatus(int id) => '$appointment/$id/status';
   static final String editUser = '${baseURL}UserManagements/edit-user';
   static String editUserByUserId(String userId) => '$editUser/$userId';
 

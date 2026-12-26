@@ -19,7 +19,7 @@ class _RootState extends State<Root> {
 
   final List<Widget> screens = [
     HomePage(),
-    AppintmentPage(),
+    AppointmentsPage(),
     MessagePage(),
     CreatePostPage(),
     ProfilePage(),
