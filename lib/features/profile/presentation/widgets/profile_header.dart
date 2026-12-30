@@ -37,22 +37,7 @@ class ProfileHeader extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
-              bottom: 0,
-              right: 0,
-              child: Container(
-                padding: EdgeInsets.all(context.w(6)),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryColor,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.edit,
-                  size: context.r(14),
-                  color: Colors.white,
-                ),
-              ),
-            ),
+           
           ],
         ),
         SizedBox(height: context.sm),

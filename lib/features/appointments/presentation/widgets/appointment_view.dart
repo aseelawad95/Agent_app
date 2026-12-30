@@ -8,7 +8,6 @@ import 'package:agent_app/features/appointments/presentation/widgets/appointment
 import 'package:agent_app/features/appointments/presentation/widgets/appointment_filter_bar.dart';
 import 'package:agent_app/features/appointments/presentation/widgets/appointments_search_field.dart';
 import 'package:agent_app/features/notification/presentation/bloc/get_notification/get_notification_cubit.dart';
-import 'package:agent_app/features/notification/presentation/pages/notification_page.dart';
 import 'package:agent_app/features/notification/presentation/widgets/notification_bell_icon.dart';
 import 'package:agent_app/service_locator.dart';
 import 'package:flutter/material.dart';
@@ -44,7 +43,7 @@ class _AppointmentsViewState extends State<AppointmentsView> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xffF7F9FC),
+        backgroundColor: Colors.white,
         appBar: AppBar(
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
@@ -57,7 +56,7 @@ class _AppointmentsViewState extends State<AppointmentsView> {
           ),
           actions: [
             Padding(
-              padding: EdgeInsets.only(right: context.w(16)),
+              padding: EdgeInsets.only(right: context.w(20)),
               child: Center(
                 child: BlocProvider.value(
                   value: sl<GetNotificationCubit>(),

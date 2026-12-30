@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:agent_app/features/auth/presentation/pages/login_page.dart';
 import 'package:agent_app/features/auth/presentation/pages/signup_page.dart';
 import 'package:agent_app/features/home/presentation/pages/root.dart';
 import 'package:agent_app/features/splash/widget/splash_body.dart';
@@ -39,7 +40,7 @@ class _SplashPageState extends State<SplashPage> {
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const SignUpPage()),
+        MaterialPageRoute(builder: (_) => const LoginPage()),
       );
     }
   }

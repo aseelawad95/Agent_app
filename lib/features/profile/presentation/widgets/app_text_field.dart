@@ -28,7 +28,7 @@ class AppTextField extends StatelessWidget {
       ),
       decoration: InputDecoration(
         filled: true,
-        fillColor: AppColors.textFieldColor,
+        fillColor: AppColors.grayColor,
         contentPadding: EdgeInsets.symmetric(
           horizontal: context.md,
           vertical: context.h(14),

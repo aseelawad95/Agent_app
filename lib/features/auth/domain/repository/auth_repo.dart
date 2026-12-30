@@ -11,7 +11,7 @@ abstract class AuthRepository {
   Future<Either> signin(LoginModel loginReq);
   Future<Either> sendCode(SendCodeModel sendCode);
   Future<Either> verifyCode(VerifyCodeModel sendCode);
-
+  Future<Either> signinWithGoogle();
   // Future<bool> isLoggedIn();
   // Future<Either> getUser();
   // Future<Either> logout();

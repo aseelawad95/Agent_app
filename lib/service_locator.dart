@@ -6,6 +6,7 @@ import 'package:agent_app/features/appointments/domain/usecase/appointment_useca
 import 'package:agent_app/features/auth/data/repository/auth_repo_imp.dart';
 import 'package:agent_app/features/auth/data/source/auth_service.dart';
 import 'package:agent_app/features/auth/domain/repository/auth_repo.dart';
+import 'package:agent_app/features/auth/domain/usecase/google_login.dart';
 import 'package:agent_app/features/auth/domain/usecase/login.dart';
 import 'package:agent_app/features/auth/domain/usecase/sendCode.dart';
 import 'package:agent_app/features/auth/domain/usecase/signup.dart';
@@ -72,8 +73,8 @@ void setupServiceLocator() {
   sl.registerSingleton<LocationApiService>(LocationApiServiceImp());
   sl.registerSingleton<ProfileApiService>(ProfileApiServiceImp());
   sl.registerSingleton<AppointmentApiService>(AppointmentApiServiceImp());
-    sl.registerSingleton<NotificationApiService>(NotificationApiServiceImp());
-      sl.registerLazySingleton<MessageApiService>(() => MessageApiServiceImpl());
+  sl.registerSingleton<NotificationApiService>(NotificationApiServiceImp());
+  sl.registerLazySingleton<MessageApiService>(() => MessageApiServiceImpl());
 
 
 
@@ -91,8 +92,8 @@ void setupServiceLocator() {
   sl.registerSingleton<LocationRepository>(LocationRepositoryImpl(sl<LocationApiService>()),);
   sl.registerSingleton<ProfileRepository>(UserRepositoryImpl(sl<ProfileApiService>()));
   sl.registerSingleton<AppointmentRepository>(AppointmentRepositoryImpl(sl<AppointmentApiService>()),);
-   sl.registerSingleton<NotificationRepository>(NotificationRepositoryImpl(sl<NotificationApiService>()));
-     sl.registerLazySingleton<MessageRepository>(() => MessageRepositoryImpl(sl<MessageApiService>()));
+  sl.registerSingleton<NotificationRepository>(NotificationRepositoryImpl(sl<NotificationApiService>()));
+  sl.registerLazySingleton<MessageRepository>(() => MessageRepositoryImpl(sl<MessageApiService>()));
 
 
     
@@ -122,6 +123,7 @@ sl.registerLazySingleton<NotificationUseCase>(() => NotificationUseCase());
     sl.registerLazySingleton<GetConversationMessagesUseCase>(() => GetConversationMessagesUseCase());
     sl.registerLazySingleton<MarkAsReadUseCase>(() => MarkAsReadUseCase());
      sl.registerLazySingleton<FindConversationIdUseCase>(() => FindConversationIdUseCase());
+     sl.registerLazySingleton<GoogleLoginUseCase>(() => GoogleLoginUseCase());
     
 
 

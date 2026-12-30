@@ -1,6 +1,7 @@
 import 'package:agent_app/common/widgets/custom_text.dart';
 import 'package:agent_app/core/constants/app_colors.dart';
 import 'package:agent_app/core/helper_function/responsive_extension.dart';
+import 'package:agent_app/features/message/presentation/pages/message_page.dart';
 import 'package:agent_app/features/property/domain/entities/owner.dart';
 import 'package:agent_app/features/property/presentation/widgets/circle_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +16,7 @@ class OwnerCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(context.md),
       decoration: BoxDecoration(
-        color: AppColors.textFieldColor,
+        color: AppColors.grayColor,
         borderRadius: BorderRadius.circular(context.r(16)),
       ),
       child: Row(
@@ -55,12 +56,12 @@ class OwnerCard extends StatelessWidget {
           CircleIconButton(
             icon: Icons.message,
             onTap: () {
-              // Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => MessagePage(
-              //   receiverId: owner.ownerId!,
-              // ownerName: owner.name,
-              // propertyId:propertyId,
-              // conversationId:null ,
-              // )));
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => MessagePage(
+                receiverId: owner.ownerId!,
+              ownerName: owner.name,
+              propertyId:propertyId,
+              conversationId:null ,
+              )));
             },
           ),
         ],

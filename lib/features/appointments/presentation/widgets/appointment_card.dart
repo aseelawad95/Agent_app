@@ -5,7 +5,6 @@ import 'package:agent_app/features/appointments/domain/entities/appointment.dart
 import 'package:agent_app/features/appointments/presentation/widgets/status_badge.dart';
 import 'package:flutter/material.dart';
 
-
 class AppointmentCard extends StatelessWidget {
   const AppointmentCard({
     super.key,
@@ -20,39 +19,24 @@ class AppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(context.r(14));
     final canChange = appointment.status.nextStatuses.isNotEmpty;
 
     return Material(
       color: Colors.white,
-      borderRadius: radius,
+      elevation: 4,
+      shadowColor: Colors.black26,
+      borderRadius: BorderRadius.circular(context.r(14)),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: radius,
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.all(context.w(12)),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _header(context),
               SizedBox(height: context.h(12)),
               _details(context),
-              if (canChange) ...[
-                SizedBox(height: context.h(12)),
-                Divider(height: 1, color: AppColors.dividerColor),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: onChangeStatus,
-                    child: CustomText(
-                      text: 'Change status',
-                      fontSize: context.sp(13),
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryColor,
-                    ),
-                  ),
-                ),
-              ],
+              if (canChange) ..._footer(context),
             ],
           ),
         ),
@@ -70,11 +54,11 @@ class AppointmentCard extends StatelessWidget {
         ),
         SizedBox(width: context.w(6)),
         Expanded(
-          child: CustomText(
-            text: appointment.date.cardLabel,
-            fontSize: context.sp(12),
-            fontWeight: FontWeight.w500,
-            color: AppColors.textColor,
+          child: _text(
+            context,
+            appointment.date.cardLabel,
+            size: 12,
+            weight: FontWeight.w500,
           ),
         ),
         StatusBadge(status: appointment.status),
@@ -91,32 +75,24 @@ class AppointmentCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomText(
-                text: appointment.propertyTitle,
-                fontSize: context.sp(15),
-                fontWeight: FontWeight.w700,
+              _text(
+                context,
+                appointment.propertyTitle,
+                size: 15,
+                weight: FontWeight.w700,
                 color: AppColors.primaryColor,
               ),
               SizedBox(height: context.h(4)),
-              CustomText(
-                text: appointment.price.asJod,
-                fontSize: context.sp(16),
-                fontWeight: FontWeight.w800,
+              _text(
+                context,
+                appointment.price.asJod,
+                size: 16,
+                weight: FontWeight.w800,
                 color: AppColors.secondaryText,
               ),
               SizedBox(height: context.h(4)),
-              CustomText(
-                text: appointment.customerName,
-                fontSize: context.sp(12),
-                fontWeight: FontWeight.w400,
-                color: AppColors.textColor,
-              ),
-              CustomText(
-                text: appointment.customerPhone,
-                fontSize: context.sp(12),
-                fontWeight: FontWeight.w400,
-                color: AppColors.textColor,
-              ),
+              _text(context, appointment.customerName),
+              _text(context, appointment.customerPhone),
             ],
           ),
         ),
@@ -124,28 +100,64 @@ class AppointmentCard extends StatelessWidget {
     );
   }
 
+  List<Widget> _footer(BuildContext context) {
+    return [
+      SizedBox(height: context.h(12)),
+      Divider(height: 1, color: AppColors.dividerColor),
+      Align(
+        alignment: Alignment.centerRight,
+        child: TextButton(
+          onPressed: onChangeStatus,
+          child: _text(
+            context,
+            'Change status',
+            size: 13,
+            weight: FontWeight.w700,
+            color: AppColors.primaryColor,
+          ),
+        ),
+      ),
+    ];
+  }
+
   Widget _image(BuildContext context) {
     final size = context.w(72);
     final url = appointment.imageUrl;
-    final placeholder = Container(
-      width: size,
-      height: size,
-      color: AppColors.thirdColor,
-      child: Icon(Icons.home_work_outlined, color: AppColors.primaryColor),
-    );
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(context.r(10)),
-      child: url == null
-          ? placeholder
-          : Image.network(
-              url,
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => placeholder,
-            ),
+      child: SizedBox.square(
+        dimension: size,
+        child: url == null
+            ? _placeholder()
+            : Image.network(
+                url,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => _placeholder(),
+              ),
+      ),
+    );
+  }
+
+  Widget _placeholder() {
+    return ColoredBox(
+      color: AppColors.thirdColor,
+      child: Icon(Icons.home_work_outlined, color: AppColors.primaryColor),
+    );
+  }
+
+  Widget _text(
+    BuildContext context,
+    String text, {
+    double size = 12,
+    FontWeight weight = FontWeight.w400,
+    Color? color,
+  }) {
+    return CustomText(
+      text: text,
+      fontSize: context.sp(size),
+      fontWeight: weight,
+      color: color ?? AppColors.textColor,
     );
   }
 }
-

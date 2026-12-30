@@ -28,7 +28,7 @@ class ErrorView extends StatelessWidget {
             ElevatedButton(
               onPressed: onRetry,
               style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryColor),
-              child: const CustomText(text: 'إعادة المحاولة', color: Colors.white),
+              child: const CustomText(text: 'Try Again', color: Colors.white),
             ),
           ],
         ),

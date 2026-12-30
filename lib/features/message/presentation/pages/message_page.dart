@@ -85,7 +85,7 @@ class _MessagePageState extends State<MessagePage> {
     return BlocProvider.value(
       value: _chatCubit,
       child: Scaffold(    
-        backgroundColor: AppColors.thirdColor,
+        backgroundColor: Colors.white,
         appBar: AppBar(
           leading: GestureDetector(
             onTap: () => Navigator.maybePop(context),

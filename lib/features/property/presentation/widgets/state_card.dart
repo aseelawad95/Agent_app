@@ -20,7 +20,7 @@ class StatCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: context.h(14)),
       decoration: BoxDecoration(
-        color: AppColors.textFieldColor,
+         color: AppColors.grayColor,
         borderRadius: BorderRadius.circular(context.r(14)),
       ),
       child: Column(

@@ -1,6 +1,7 @@
 import 'package:agent_app/core/constants/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class CustomTextField extends StatefulWidget {
   const CustomTextField({
@@ -13,6 +14,7 @@ class CustomTextField extends StatefulWidget {
     this.label,
     this.icon,
     this.isDescription = false,
+    this.keyboardType,
   });
 
   final String? hintText;
@@ -22,7 +24,11 @@ class CustomTextField extends StatefulWidget {
   final TextEditingController controller;
   final double? height;
   final double? width;
-  final bool isDescription; 
+  final bool isDescription;
+  final TextInputType? keyboardType;
+
+  static bool isValidEmail(String value) =>
+      RegExp(r'^[\w.+-]+@([\w-]+\.)+[A-Za-z]{2,}$').hasMatch(value.trim());
 
   @override
   State<CustomTextField> createState() => _CustomTextFieldState();
@@ -31,38 +37,71 @@ class CustomTextField extends StatefulWidget {
 class _CustomTextFieldState extends State<CustomTextField> {
   late bool _obscureText;
 
+  bool get _isEmail => widget.keyboardType == TextInputType.emailAddress;
+
   @override
   void initState() {
-    _obscureText = widget.isPassword;
     super.initState();
+    _obscureText = widget.isPassword;
+  }
+
+  List<TextInputFormatter>? get _formatters {
+    final type = widget.keyboardType;
+
+    if (_isEmail) {
+      return [FilteringTextInputFormatter.deny(RegExp(r'\s'))];
+    }
+    if (type == TextInputType.phone || type == TextInputType.number) {
+      return [FilteringTextInputFormatter.digitsOnly];
+    }
+    if (type == const TextInputType.numberWithOptions(decimal: true)) {
+      return [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))];
+    }
+    return null;
+  }
+
+  String? _validate(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please Fill ${widget.hintText ?? 'this field'}';
+    }
+    if (_isEmail && !CustomTextField.isValidEmail(value)) {
+      return 'Please enter a valid email';
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: AppColors.grayColor),
+    );
+    final errorBorder = border.copyWith(
+      borderSide: const BorderSide(color: Colors.red),
+    );
+
     return SizedBox(
-      height: widget.height ?? (widget.isDescription ? 120 : 60),
+      height: _isEmail
+          ? null
+          : widget.height ?? (widget.isDescription ? 120 : 60),
       width: widget.width ?? double.infinity,
       child: TextFormField(
-        maxLines: widget.isDescription ? 5 : 1, 
+        maxLines: widget.isDescription ? 5 : 1,
         controller: widget.controller,
         cursorColor: Colors.black,
-        validator: (v) {
-          if (v == null || v.isEmpty) {
-            return "Please Fill ${widget.hintText}";
-          }
-          return null;
-        },
+        keyboardType: widget.keyboardType,
+        inputFormatters: _formatters,
+        autocorrect: !_isEmail,
+        autovalidateMode:
+            _isEmail ? AutovalidateMode.onUserInteraction : null,
+        validator: _validate,
         obscureText: _obscureText,
         decoration: InputDecoration(
-         prefixIcon: widget.icon != null ? Icon(widget.icon) : null,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: AppColors.grayColor),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: AppColors.grayColor),
-          ),
+          prefixIcon: widget.icon != null ? Icon(widget.icon) : null,
+          enabledBorder: border,
+          focusedBorder: border,
+          errorBorder: errorBorder,
+          focusedErrorBorder: errorBorder,
           hintText: widget.hintText,
           labelText: widget.label,
           hintStyle: const TextStyle(color: Colors.black),
@@ -70,11 +109,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
           filled: true,
           suffixIcon: widget.isPassword
               ? GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _obscureText = !_obscureText;
-                    });
-                  },
+                  onTap: () => setState(() => _obscureText = !_obscureText),
                   child: Icon(
                     _obscureText
                         ? CupertinoIcons.eye_slash

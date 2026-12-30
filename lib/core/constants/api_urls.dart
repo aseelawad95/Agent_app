@@ -8,6 +8,7 @@ class ApiUrls {
   static final String register = '${baseURL}Auth/register';
   static final String userProfile = '${baseURL}users/profile';
   static final String login = '${baseURL}Auth/login';
+  static final String googleLogin = '${baseURL}Auth/google';
   static final String sendCode = '${baseURL}Auth/SendCode';
   static final String verifyCode = '${baseURL}Auth/RestPassword';
   static final String propertyType = '${baseURL}PropertyTypes';

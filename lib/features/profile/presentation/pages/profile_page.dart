@@ -1,5 +1,7 @@
 import 'package:agent_app/core/helper_function/responsive_extension.dart';
+import 'package:agent_app/core/helper_function/shared_prefs.dart';
 import 'package:agent_app/core/helper_function/token_helper.dart';
+import 'package:agent_app/features/auth/presentation/pages/login_page.dart';
 import 'package:agent_app/features/favorite/presentation/pages/favorite_page.dart';
 import 'package:agent_app/features/profile/presentation/bloc/editUser/edit_user_cubit.dart';
 import 'package:agent_app/features/profile/presentation/bloc/get_userby_id/get_userby_id_cubit.dart';
@@ -49,9 +51,16 @@ class _ProfilePageState extends State<ProfilePage> {
     });
   }
 
-  void _onLogout() {
-    // TODO: hook up to your auth/session logic.
-  }
+  Future<void> _onLogout(BuildContext context) async {
+  await SharedPrefsHelper.instance.clear();
+
+  if (!context.mounted) return;
+
+  Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+    MaterialPageRoute(builder: (_) => const LoginPage()),
+    (route) => false,
+  );
+}
 
   void _onUpdate(BuildContext context, String userId) {
     final userState = context.read<GetUserbyIdCubit>().state;
@@ -154,17 +163,17 @@ class _ProfilePageState extends State<ProfilePage> {
                 onTap: () => _openFavorites(context),
               ),
               SizedBox(height: context.md),
-              const MenuCard(
-                icon: Icons.credit_card_outlined,
-                label: 'Payment Methods',
-              ),
-              SizedBox(height: context.md),
+              // const MenuCard(
+              //   icon: Icons.credit_card_outlined,
+              //   label: 'Payment Methods',
+              // ),
+              // SizedBox(height: context.md),
               const MenuCard(
                 icon: Icons.settings_outlined,
                 label: 'Settings',
               ),
               SizedBox(height: context.md),
-              LogoutButton(onTap: _onLogout),
+              LogoutButton(onTap: () => _onLogout(context)),
             ],
           ),
         ),

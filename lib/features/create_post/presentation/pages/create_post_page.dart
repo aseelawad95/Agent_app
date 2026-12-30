@@ -21,7 +21,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-
 class CreatePostPage extends StatefulWidget {
   const CreatePostPage({super.key});
 
@@ -41,18 +40,19 @@ class _CreatePostPageState extends State<CreatePostPage> {
 
   PropertyType? _selectedPropertyType;
   Location? _selectedLocation;
-   String? userId;
+  String _listingType = 'Sale';
+  String? userId;
   bool isLoading = true;
   Key _propertyTypeKey = UniqueKey();
   Key _locationKey = UniqueKey();
+  Key _listingTypeKey = UniqueKey();
+  Key _imagesKey = UniqueKey();
 
   @override
   void initState() {
     super.initState();
     _loadUserId();
   }
-
- 
 
   void _resetForm() {
     _titleController.clear();
@@ -67,21 +67,24 @@ class _CreatePostPageState extends State<CreatePostPage> {
       selectedImages = [];
       _selectedPropertyType = null;
       _selectedLocation = null;
+      _listingType = 'Sale';
       _propertyTypeKey = UniqueKey();
       _locationKey = UniqueKey();
-      selectedImages = [];
+      _listingTypeKey = UniqueKey();
+      _imagesKey = UniqueKey();
     });
   }
 
-
- Future<void> _loadUserId() async {
+  Future<void> _loadUserId() async {
     final id = await TokenHelper.getUserId();
+    if (!mounted) return;
 
     setState(() {
       userId = id;
       isLoading = false;
     });
   }
+
   void _onCreatePressed(BuildContext context) {
     if (_selectedPropertyType == null || _selectedLocation == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -91,32 +94,32 @@ class _CreatePostPageState extends State<CreatePostPage> {
     }
 
     context.read<ButtonCubit>().excute(
-      usecase: sl<CreatePropertyUseCase>(),
-      params: CreatePropertyParams(
-        ownerId: "04bd14dc-3217-447b-8d08-3e01edbfaf7f",
-        translations: [
-        TranslationParam(
-          language: "ar",
-          title:  _titleController.text,
-          description:_descriptionController.text,
-        ),
-        TranslationParam(
-          language: "en",
-          title: _titleController.text,
-          description: _descriptionController.text,
-        ),
-      ],
-        bathrooms: int.tryParse(_bathroomsController.text) ?? 0,
-        bedrooms: int.tryParse(_bedroomsController.text) ?? 0,
-        listingType: "Sale",
-        images: selectedImages.map((image) => image.path).toList(),
-        area: int.tryParse(_areaController.text) ?? 0,
-        price: double.tryParse(_priceController.text) ?? 0,
-        ownerPhone: int.tryParse(_ownerNumberController.text) ?? 0,
-        propertyTypeId: _selectedPropertyType!.id,
-        locationId: _selectedLocation!.id,
-      ),
-    );
+          usecase: sl<CreatePropertyUseCase>(),
+          params: CreatePropertyParams(
+            ownerId: "04bd14dc-3217-447b-8d08-3e01edbfaf7f",
+            translations: [
+              TranslationParam(
+                language: "ar",
+                title: _titleController.text,
+                description: _descriptionController.text,
+              ),
+              TranslationParam(
+                language: "en",
+                title: _titleController.text,
+                description: _descriptionController.text,
+              ),
+            ],
+            bathrooms: int.tryParse(_bathroomsController.text) ?? 0,
+            bedrooms: int.tryParse(_bedroomsController.text) ?? 0,
+            listingType: _listingType,
+            images: selectedImages.map((image) => image.path).toList(),
+            area: int.tryParse(_areaController.text) ?? 0,
+            price: double.tryParse(_priceController.text) ?? 0,
+            ownerPhone: int.tryParse(_ownerNumberController.text) ?? 0,
+            propertyTypeId: _selectedPropertyType!.id,
+            locationId: _selectedLocation!.id,
+          ),
+        );
   }
 
   @override
@@ -145,7 +148,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
               );
             }
             if (state is ButtonFailureState) {
-              print('Error: ${state.errorMessage}');
+              debugPrint('Error: ${state.errorMessage}');
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(state.errorMessage)),
               );
@@ -166,6 +169,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   ),
                   SizedBox(height: context.h(10)),
                   CustomTextField(
+                    keyboardType: TextInputType.text,
                     controller: _titleController,
                     hintText: "Title",
                     isPassword: false,
@@ -173,6 +177,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   ),
                   SizedBox(height: context.h(10)),
                   CustomTextField(
+                    keyboardType: TextInputType.number,
                     controller: _bedroomsController,
                     hintText: "Bedrooms",
                     isPassword: false,
@@ -180,6 +185,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   ),
                   SizedBox(height: context.h(10)),
                   CustomTextField(
+                    keyboardType: TextInputType.number,
                     controller: _bathroomsController,
                     hintText: "Bathrooms",
                     isPassword: false,
@@ -187,6 +193,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   ),
                   SizedBox(height: context.h(10)),
                   CustomTextField(
+                    keyboardType: TextInputType.number,
                     controller: _areaController,
                     hintText: "Area",
                     isPassword: false,
@@ -194,6 +201,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   ),
                   SizedBox(height: context.h(10)),
                   CustomTextField(
+                    keyboardType: TextInputType.number,
                     controller: _priceController,
                     hintText: "Price",
                     isPassword: false,
@@ -201,24 +209,28 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   ),
                   SizedBox(height: context.h(10)),
                   CustomTextField(
+                    keyboardType: TextInputType.phone,
                     controller: _ownerNumberController,
                     hintText: "Owner Number",
                     isPassword: false,
                     icon: CupertinoIcons.phone,
                   ),
                   SizedBox(height: context.h(10)),
-                  
-                  CustomDropDownTextField(
-                    hintText: "Listing Type",
-                    icon: CupertinoIcons.keyboard,
-                    items: ["Rent","Sale"],
-                  onChanged: (value) {
-                    
-                  },
+                  KeyedSubtree(
+                    key: _listingTypeKey,
+                    child: CustomDropDownTextField(
+                      hintText: "Listing Type",
+                      icon: CupertinoIcons.keyboard,
+                      items: const ["Rent", "Sale"],
+                      onChanged: (value) {
+                        _listingType = value ?? 'Sale';
+                      },
+                    ),
                   ),
                   BlocProvider(
-                    key: _propertyTypeKey, 
-                    create: (_) => sl<PropertyTypeCubit>()..getAllPropertyTypes(),
+                    key: _propertyTypeKey,
+                    create: (_) =>
+                        sl<PropertyTypeCubit>()..getAllPropertyTypes(),
                     child: ProperyTypeBlocListener(
                       onSelected: (type) {
                         setState(() => _selectedPropertyType = type);
@@ -227,7 +239,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   ),
                   SizedBox(height: context.h(10)),
                   BlocProvider(
-                    key: _locationKey, 
+                    key: _locationKey,
                     create: (_) => sl<GetlocationCubit>()..getAllLocations(),
                     child: LocationBlocBuilder(
                       onSelected: (location) {
@@ -244,13 +256,16 @@ class _CreatePostPageState extends State<CreatePostPage> {
                     isDescription: true,
                   ),
                   SizedBox(height: context.h(10)),
-                  CustomMultiImagePicker(
-                    initialImages: selectedImages,
-                    label: "Property Images",
-                    maxImages: 10,
-                    onImagesPicked: (List<File> images) {
-                      setState(() => selectedImages = images);
-                    },
+                  KeyedSubtree(
+                    key: _imagesKey,
+                    child: CustomMultiImagePicker(
+                      initialImages: selectedImages,
+                      label: "Property Images",
+                      maxImages: 10,
+                      onImagesPicked: (List<File> images) {
+                        setState(() => selectedImages = images);
+                      },
+                    ),
                   ),
                   SizedBox(height: context.h(20)),
                   Builder(

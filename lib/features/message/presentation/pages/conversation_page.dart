@@ -18,7 +18,7 @@ class ConversationsPage extends StatelessWidget {
       create: (_) =>
           ConversationsCubit(GetConversationsUseCase())..loadConversations(),
       child: Scaffold(
-        backgroundColor: AppColors.thirdColor,
+       backgroundColor: Colors.white,
         appBar: AppBar(
           backgroundColor: AppColors.primaryColor,
           leading: Navigator.canPop(context)

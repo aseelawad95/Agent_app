@@ -35,7 +35,7 @@ class MessageInputBar extends StatelessWidget {
                     hintText: 'Write a message...',
                     hintStyle: TextStyle(fontSize: context.sp(14)),
                     filled: true,
-                    fillColor: AppColors.textFieldColor,
+                    fillColor: AppColors.grayColor,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(context.buttonRadius),
                       borderSide: BorderSide.none,

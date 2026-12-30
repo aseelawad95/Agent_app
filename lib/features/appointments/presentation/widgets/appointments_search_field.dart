@@ -28,7 +28,7 @@ class AppointmentSearchField extends StatelessWidget {
           color: AppColors.textColor,
         ),
         filled: true,
-        fillColor: AppColors.textFieldColor,
+        fillColor: AppColors.grayColor,
         contentPadding: EdgeInsets.symmetric(vertical: context.h(14)),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(context.r(12)),
